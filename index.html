@@ -1,20 +1,27 @@
 <!DOCTYPE html>
+<!-- kasih tau browser / mesin pencari kalau halaman pakai Bahasa Indonesia. -->
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
+    <!-- UTF-8 memastikan teks di web kamu tidak berubah menjadi simbol-simbol aneh yang rusak. -->
+    <meta charset="UTF-8"> 
+    <!-- width=device-width mengatur agar lebar halaman web mengikuti lebar layar perangkat yang digunakan (HP, tablet, atau laptop).
+     initial-scale=1.0 mengatur tingkat zoom awal saat halaman pertama kali dimuat. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rekomendasi Buku</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+    <!-- header untuk tampilan paling atas dari halaman -->
     <header>
         <h1>Rekomendasi Buku</h1>
         <p>Temukan novel, komik, dan buku hiburan terbaik</p>
     </header>
 
+    <!-- main adalah tampilan atau isi dari keseluruhan konten di dalam halaman-->
     <main>
         <div class="search-filter-section">
+            <!-- untuk membuat kotak pencarian yang bisa menyaring daftar buku secara otomatis dan langsungpakai onkeyup setiap kali ada huruf yang diketik. -->
             <input type="text" class="search-box" id="searchInput" placeholder="Cari judul atau penulis..." onkeyup="filterBuku()">
             
             <div class="filter-title">Filter Genre:</div>
@@ -32,6 +39,8 @@
         <div class="books-grid" id="booksContainer"></div>
     </main>
 
+    <!-- halaman detail pop up -->
+    <!-- div untuk kontainer tiap konten yang ada di dalam  nya -->
     <div class="modal" id="bookModal">
         <div class="modal-content">
             <button class="modal-close" onclick="closeModal()">&times;</button>
@@ -44,6 +53,7 @@
         </div>
     </div>
 
+    <!-- script untuk js atau cara halaman merespon pengguna -->
     <script src="script.js"></script>
 </body>
 </html>

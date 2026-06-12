@@ -15,18 +15,23 @@ const bukuData = [
     { judul: "Sunset Bersama Rosie", penulis: "Tere Liye", genre: ["Romance", "Drama", "Fiksi"], rating: 4.6, gambar: "https://openlibrary.telkomuniversity.ac.id/uploads/book/cover/Sunset_Bersama_Rosie.jpg.jpg", deskripsi: "Keteguhan hati menghadapi takdir dan rasa sakit." }
 ];
 
+// membuat kotak bernama genreTerpilih, dan saat ini diisi dengan teks kosong (""). Nanti, isinya bisa berubah-ubah,
 let genreTerpilih = "";
 
 // 1. MENAMPILKAN DAN MENYARING BUKU
 function filterBuku() {
+    // membuat kotak kataKunci dengan isi searchInput (teks yg di input pengguna, di index) 
     let kataKunci = document.getElementById('searchInput').value.toLowerCase();
+    // // membuat kotak kataKunci dengan isi booksContainer
     let container = document.getElementById('booksContainer');
+    // Mengosongkan dulu semua daftar buku yang sedang tampil, supaya kita bisa mengisi ulang dengan buku yang cocok saja.
     container.innerHTML = '';
 
     bukuData.forEach((buku, index) => {
         let cocokGenre = !genreTerpilih || buku.genre.includes(genreTerpilih);
         let cocokKeyword = buku.judul.toLowerCase().includes(kataKunci) || buku.penulis.toLowerCase().includes(kataKunci);
 
+        // kalau kedua syarat cocok maka tampilan identitas dari const bukuData yang sesuai dengan syarat
         if (cocokGenre && cocokKeyword) {
             container.innerHTML += `
                 <div class="book-card" onclick="bukaModal(${index})">
@@ -42,6 +47,7 @@ function filterBuku() {
         }
     });
 
+    // kalau tidak ada yang cocok akan menampilkan tulisan tidak ada buku yg cocok
     if (!container.innerHTML) {
         container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999; padding: 40px;">Tidak ada buku yang cocok</p>';
     }
@@ -70,6 +76,7 @@ function bukaModal(index) {
     document.getElementById('bookModal').classList.add('active');
 }
 
+//fungsi menutup layar detail pop up
 function closeModal() {
     document.getElementById('bookModal').classList.remove('active');
 }
