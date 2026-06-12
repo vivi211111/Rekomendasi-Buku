@@ -4,253 +4,46 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rekomendasi Buku</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { 
-            background-color: #F5EFE7; 
-        }
-
-        .bg-cokelat { 
-            background-color: #8B6F47; 
-            color: white; 
-        }
-
-        .btn-cokelat { 
-            border: 20px; 
-            background-color: #E8DED2; 
-            color: #8B6F47; font-weight: 600; 
-        }
-
-        .btn-cokelat.active,
-
-        .btn-cokelat:hover { 
-            background-color: #8B6F47; 
-            color: white; 
-        }
-
-        .book-card { 
-            cursor: pointer; 
-            transition: transform 0.2s; 
-        }
-
-        .book-card:hover { 
-            transform: translateY(-5px); 
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header class="bg-cokelat text-center py-4 shadow-sm">
+    <header>
         <h1>Rekomendasi Buku</h1>
-        <p class="mb-0">Temukan novel, komik, dan buku hiburan terbaik</p>
+        <p>Temukan novel, komik, dan buku hiburan terbaik</p>
     </header>
 
-    <main class="container my-4">
-        <div class="card p-3 mb-4 shadow-sm border-0">
-            <input type="text" id="searchInput" class="form-control mb-3" placeholder="Cari judul atau penulis..." onkeyup="filterBuku()">
-            <div class="fw-bold mb-2">Filter Genre:</div>
-            <div id="filterButtons" class="d-flex flex-wrap gap-2"></div>
+    <main>
+        <div class="search-filter-section">
+            <input type="text" class="search-box" id="searchInput" placeholder="Cari judul atau penulis..." onkeyup="filterBuku()">
+            
+            <div class="filter-title">Filter Genre:</div>
+            <div id="filterButtons" class="filter-buttons">
+                <button class="filter-btn active" onclick="filterGantiGenre(this, '')">Semua</button>
+                <button class="filter-btn" onclick="filterGantiGenre(this, 'Fiksi')">Fiksi</button>
+                <button class="filter-btn" onclick="filterGantiGenre(this, 'Drama')">Drama</button>
+                <button class="filter-btn" onclick="filterGantiGenre(this, 'Komik')">Komik</button>
+                <button class="filter-btn" onclick="filterGantiGenre(this, 'Action')">Action</button>
+                <button class="filter-btn" onclick="filterGantiGenre(this, 'Romance')">Romance</button>
+                <button class="filter-btn" onclick="filterGantiGenre(this, 'Fantasy')">Fantasy</button>
+            </div>
         </div>
 
-        <div id="booksContainer" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4"></div>
+        <div class="books-grid" id="booksContainer"></div>
     </main>
 
-    <div class="modal fade" id="bookModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content p-3">
-                <div class="modal-header border-0"><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-                <div class="modal-body text-center">
-                    <img id="modalImage" class="img-fluid rounded mb-3" style="max-height: 300px;" alt="Cover">
-                    <h3 id="modalTitle" class="fw-bold"></h3>
-                    <p id="modalAuthor" class="text-muted"></p>
-                    <div id="modalRating" class="text-warning mb-2"></div>
-                    <div id="modalGenres" class="d-flex justify-content-center gap-1 mb-3"></div>
-                    <p id="modalDescription" class="text-secondary text-start"></p>
-                </div>
-            </div>
+    <div class="modal" id="bookModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <img id="modalImage" class="modal-image" alt="Cover Buku">
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <p class="modal-author" id="modalAuthor"></p>
+            <p class="modal-rating" id="modalRating"></p>
+            <div class="modal-genres" id="modalGenres"></div>
+            <p class="modal-description" id="modalDescription"></p>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // DATA BUKU (Disedikitkan sampelnya agar kode tidak panjang)
-        const bukuData = [
-            {
-                judul: "Laskar Pelangi",
-                penulis: "Andrea Hirata",
-                genre: ["Fiksi", "Drama"],
-                rating: 4.8,
-                deskripsi: "Cerita inspiratif tentang sepuluh anak dari keluarga miskin yang bersemangat menuntut ilmu.",
-                gambar: "https://cdn1-production-images-kly.akamaized.net/HQDBileo2AUmqyL-rXg0QFoWzdY=/1360x1812/smart/filters:quality(75):strip_icc():format(webp)/kly-media-production/medias/3455812/original/026174800_1620899775-Laskar_Pelangi_0.jpg"
-            },
-            {
-                judul: "Perjalanan Menuju Pulang",
-                penulis: "Lala Bohang & Lara Nuberg",
-                genre: ["Memoar", "Sejarah", "Sastra"],
-                rating: 4.0,
-                deskripsi: "Dua perempuan menelusuri akar keluarga, identitas, dan jejak sejarah kolonial Indonesia-Belanda melalui cerita, surat, dan ilustrasi yang penuh refleksi.",
-                gambar: "https://cdn.gramedia.com/uploads/items/WhatsApp_Image_2021-07-12_at_16.09.11.jpeg"
-            },
-            {
-                judul: "The God of High School",
-                penulis: "SIU (Webtoon)",
-                genre: ["Action", "Komik"],
-                rating: 4.7,
-                deskripsi: "Komik aksi dengan visual memukau tentang pertarungan seru di sekolah tinggi.",
-                gambar: "https://www.forewordreviews.com/books/covers/the-god-of-high-school.w300.jpg"
-            },
-            {
-                judul: "Pergi ke Sekolah",
-                penulis: "Irmawan Wijaya",
-                genre: ["Fiksi", "Komedi"],
-                rating: 4.4,
-                deskripsi: "Kisah lucu tentang petualangan anak-anak sekolah yang penuh dengan tawa.",
-                gambar: "https://down-id.img.susercontent.com/file/sg-11134201-22120-46vz2uaqralvc7"
-            },
-            {
-                judul: "Solo Leveling",
-                penulis: "Chugong (Webtoon)",
-                genre: ["Action", "Fantasy", "Komik"],
-                rating: 4.9,
-                deskripsi: "Petualangan tentang seorang awakener yang berkembang di dunia penuh misteri.",
-                gambar: "https://m.media-amazon.com/images/I/816hywlmu-L.jpg"
-            },
-            {
-                judul: "Hujan",
-                penulis: "Tere Liye",
-                genre: ["Fiksi", "Romance", "Sci-Fi"],
-                rating: 4.5,
-                deskripsi: "Seorang gadis bernama Lail berusaha bangkit setelah kehilangan keluarganya dalam sebuah bencana dahsyat, sambil menghadapi perasaan dan kenangan yang sulit dilupakan terhadap sahabatnya, Esok.",
-                gambar: "https://scoopadm.apps-foundry.com/ebook-covers/42171/image_highres/ID_HU2018MTH04HU.jpg"
-            },
-            {
-                judul: "Bumi",
-                penulis: "Tere Liye",
-                genre: ["Fantasy", "Adventure", "Fiksi"],
-                rating: 4.8,
-                deskripsi: "Raib, Seli, dan Ali menemukan dunia paralel yang penuh petualangan, kekuatan unik, dan rahasia besar yang mengubah hidup mereka.",
-                gambar: "https://cdn.gramedia.com/uploads/items/9786020332956_Bumi-New-Cover.jpg"
-            },
-            {
-                judul: "Rindu",
-                penulis: "Tere Liye",
-                genre: ["Drama", "Religi", "Fiksi"],
-                rating: 4.7,
-                deskripsi: "Perjalanan panjang menuju Tanah Suci mempertemukan berbagai tokoh dengan kisah hidup, penyesalan, dan harapan yang berbeda-beda.",
-                gambar: "https://leksikabookstore.com/uploads/63c11d98617bc_20230113160008-1.jpg"
-            },
-            {
-                judul: "Tentang Kamu",
-                penulis: "Tere Liye",
-                genre: ["Drama", "Misteri", "Fiksi"],
-                rating: 4.9,
-                deskripsi: "Seorang pengacara menelusuri kehidupan Sri Ningsih untuk mengungkap rahasia besar di balik warisan yang ditinggalkannya.",
-                gambar: "https://leksikabookstore.com/uploads/63c11d98617bc_20230113160008-1.jpg"
-            },
-            {
-                judul: "Pulang",
-                penulis: "Tere Liye",
-                genre: ["Action", "Drama", "Fiksi"],
-                rating: 4.8,
-                deskripsi: "Kisah Bujang yang meninggalkan kampung halamannya dan tumbuh menjadi sosok penting di tengah konflik dunia bisnis dan keluarga.",
-                gambar: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1441194791i/26211806.jpg"
-            },
-            {
-                judul: "Pergi",
-                penulis: "Tere Liye",
-                genre: ["Action", "Adventure", "Fiksi"],
-                rating: 4.8,
-                deskripsi: "Bujang kembali menghadapi musuh-musuh baru dalam petualangan yang lebih berbahaya dan penuh strategi.",
-                gambar: "https://cdn.gramedia.com/uploads/items/pergi_tere_liye.jpeg"
-            },
-            {
-                judul: "Daun yang Jatuh Tak Pernah Membenci Angin",
-                penulis: "Tere Liye",
-                genre: ["Romance", "Drama", "Fiksi"],
-                rating: 4.7,
-                deskripsi: "Tania berusaha memahami perasaan cinta, kehilangan, dan kenyataan hidup yang tidak selalu sesuai harapan.",
-                gambar: "https://down-id.img.susercontent.com/file/6fb53a45c78464488cf4c91992e2b83a"
-            },
-            {
-                judul: "Sunset Bersama Rosie",
-                penulis: "Tere Liye",
-                genre: ["Romance", "Drama", "Fiksi"],
-                rating: 4.6,
-                deskripsi: "Persahabatan dan cinta diuji setelah tragedi besar mengubah kehidupan banyak orang di Pulau Lombok.",
-                gambar: "https://openlibrary.telkomuniversity.ac.id/uploads/book/cover/Sunset_Bersama_Rosie.jpg.jpg"
-            }
-        ];
-
-        let genreTerpilih = null;
-        const bootstrapModal = new bootstrap.Modal(document.getElementById('bookModal'));
-
-        // 1. MEMBUAT TOMBOL FILTER OTOMATIS
-        function buatTombolFilter() {
-            let listGenre = ["Semua"];
-            bukuData.forEach(buku => {
-                buku.genre.forEach(g => { if(!listGenre.includes(g)) listGenre.push(g); });
-            });
-
-            let htmlTombol = listGenre.map(g => {
-                let statusAktif = (g === "Semua" && !genreTerpilih) || g === genreTerpilih ? 'active' : '';
-                return `<button class="btn btn-cokelat btn-sm rounded-pill ${statusAktif}" onclick="filterGantiGenre('${g === "Semua" ? "" : g}')">${g}</button>`;
-            }).join('');
-            
-            document.getElementById('filterButtons').innerHTML = htmlTombol;
-        }
-
-        // 2. KETIKA TOMBOL FILTER DIKLIK
-        function filterGantiGenre(genre) {
-            genreTerpilih = genre || null;
-            buatTombolFilter(); // Update warna tombol aktif
-            filterBuku();
-        }
-
-        // 3. MENAMPILKAN DAN MENYARING BUKU
-        function filterBuku() {
-            let kataKunci = document.getElementById('searchInput').value.toLowerCase();
-            let container = document.getElementById('booksContainer');
-            container.innerHTML = '';
-
-            bukuData.forEach((buku, index) => {
-                let cocokGenre = !genreTerpilih || buku.genre.includes(genreTerpilih);
-                let cocokKeyword = buku.judul.toLowerCase().includes(kataKunci) || buku.penulis.toLowerCase().includes(kataKunci);
-
-                if (cocokGenre && cocokKeyword) {
-                    let bintang = '⭐'.repeat(Math.floor(buku.rating));
-                    let badges = buku.genre.map(g => `<span class="badge bg-secondary-subtle text-dark me-1">${g}</span>`).join('');
-
-                    container.innerHTML += `
-                        <div class="col">
-                            <div class="card h-100 shadow-sm border-0 book-card" onclick="bukaModal(${index})">
-                                <img src="${buku.gambar}" class="card-img-top" style="height: 250px; object-fit: cover;" alt="${buku.judul}">
-                                <div class="card-body">
-                                    <h5 class="card-title fw-bold fs-6">${buku.judul}</h5>
-                                    <p class="text-muted small mb-2">oleh ${buku.penulis}</p>
-                                    <div class="mb-2">${badges}</div>
-                                    <div class="text-warning small">${bintang} <span class="text-dark fw-bold">${buku.rating}</span></div>
-                                </div>
-                            </div>
-                        </div>`;
-                }
-            });
-        }
-
-        // 4. MEMBUKA MODAL DETAIL
-        function bukaModal(index) {
-            let buku = bukuData[index];
-            document.getElementById('modalImage').src = buku.gambar;
-            document.getElementById('modalTitle').textContent = buku.judul;
-            document.getElementById('modalAuthor').textContent = 'oleh ' + buku.penulis;
-            document.getElementById('modalRating').innerHTML = '⭐'.repeat(Math.floor(buku.rating)) + ' ' + buku.rating;
-            document.getElementById('modalGenres').innerHTML = buku.genre.map(g => `<span class="badge bg-warning-subtle text-warning-emphasis">${g}</span>`).join('');
-            document.getElementById('modalDescription').textContent = buku.deskripsi;
-            bootstrapModal.show();
-        }
-
-        // Jalankan fungsi pertama kali saat halaman dibuka
-        buatTombolFilter();
-        filterBuku();
-    </script>
+    <script src="script.js"></script>
 </body>
 </html>
